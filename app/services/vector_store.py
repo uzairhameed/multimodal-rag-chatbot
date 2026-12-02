@@ -134,34 +134,6 @@ def _get_chunk_reranker() -> CrossEncoder:
         device="cpu",
     )
 
-# def search_chunks(
-#     query: str,
-#     *,
-#     room_id: int,
-#     limit: int = 5,
-# ) -> list[models.ScoredPoint]:
-#     """Search Qdrant only within the specified room."""
-#     if limit <= 0:
-#         raise ValueError("limit must be greater than zero")
-
-#     ensure_collection()
-#     query_vector = embed_texts([query])[0]
-
-#     result = qdrant_client.query_points(
-#         collection_name=COLLECTION_NAME,
-#         query=query_vector,
-#         query_filter=models.Filter(
-#             must=[
-#                 models.FieldCondition(
-#                     key="room_id",
-#                     match=models.MatchValue(value=room_id),
-#                 )
-#             ]
-#         ),
-#         limit=limit,
-#         with_payload=True,
-#     )
-#     return result.points
 
 def search_chunks(
     query: str,

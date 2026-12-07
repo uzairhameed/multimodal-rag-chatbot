@@ -25,7 +25,10 @@ class SourceRead(BaseModel):
     file_type: str
     chunk_index: int
     excerpt: str
-
+    file_id: int | None = None
+    timestamp: str | None = None
+    timestamp_seconds: int | None = Field(default=None, ge=0)
+    timestamp_end_seconds: int | None = Field(default=None, ge=0)
 
 class ChatResponse(BaseModel):
     """Answer and its citations; sources is always a list."""

@@ -72,6 +72,17 @@ def list_rooms(token: str) -> list[dict[str, Any]]:
     """Return rooms owned by the signed-in user."""
     return _request("GET", "/rooms/", token=token)
 
+def get_media_playback_url(
+    token: str,
+    room_id: int,
+    file_id: int,
+) -> dict[str, Any]:
+    """Request a temporary playback URL for room audio or video."""
+    return _request(
+        "GET",
+        f"/upload/{room_id}/files/{file_id}/playback-url",
+        token=token,
+    )
 
 def create_room(
     token: str,

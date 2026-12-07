@@ -14,3 +14,5 @@ __pycache__/
 qdrant_storage/
 uploads/
 *.db
+**/.cache/
+**/models/

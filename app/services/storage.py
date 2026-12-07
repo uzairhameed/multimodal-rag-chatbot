@@ -55,3 +55,17 @@ def delete_object(storage_key: str) -> None:
         Bucket=S3_BUCKET_NAME,
         Key=storage_key,
     )
+
+def create_presigned_get_url(
+    storage_key: str,
+    expires_in: int = 3600,
+) -> str:
+    """Create a temporary URL for reading one stored S3 object."""
+    return s3_client.generate_presigned_url(
+        ClientMethod="get_object",
+        Params={
+            "Bucket": S3_BUCKET_NAME,
+            "Key": storage_key,
+        },
+        ExpiresIn=expires_in,
+    )

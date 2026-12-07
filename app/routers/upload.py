@@ -15,7 +15,7 @@ from app.services.ingestion.chunker import chunk_texts
 from app.services.ingestion.csv import extract_csv
 from app.services.ingestion.docx import extract_docx
 from app.services.ingestion.pdf import extract_pdf
-from app.services.storage import build_storage_key, upload_fileobj
+from app.services.storage import build_storage_key,create_presigned_get_url, upload_fileobj
 from app.services.vector_store import delete_file_chunks, embed_and_store
 from app.services.ingestion.markdown import extract_markdown
 from app.services.ingestion.txt import extract_txt
@@ -70,6 +70,37 @@ def list_room_files(
             .order_by(UploadedFile.uploaded_at.desc(), UploadedFile.id.desc())
         ).all()
     )
+
+@router.get("/{room_id}/files/{file_id}/playback-url")
+def get_media_playback_url(
+    room_id: int,
+    file_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict[str, str | int]:
+    """Return a temporary playback URL for accessible room audio or video."""
+    get_accessible_room(db, room_id, current_user.id)
+
+    uploaded_file = db.scalar(
+        select(UploadedFile).where(
+            UploadedFile.id == file_id,
+            UploadedFile.room_id == room_id,
+            UploadedFile.status == "ready",
+        )
+    )
+
+    if uploaded_file is None or uploaded_file.file_type not in {"audio", "video"}:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Media file not found",
+        )
+
+    expires_in = 3600
+    return {
+        "url": create_presigned_get_url(uploaded_file.storage_key, expires_in),
+        "expires_in": expires_in,
+    }
+
 @router.post(
     "/{room_id}",
     response_model=UploadResponse,

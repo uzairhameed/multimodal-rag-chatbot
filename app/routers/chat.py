@@ -12,7 +12,7 @@ from app.services.auth import get_current_user
 from app.services.rag import answer_from_chunks
 from app.services.vector_store import get_file_chunks, search_chunks
 from app.services.room_access import get_accessible_room
-
+from app.services.intent_handler import handle_intent
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -97,17 +97,44 @@ def chat_in_room(
         for message in reversed(recent_messages)
     ]
 
-    summary_file = find_summary_file(db, room_id, data.query)
+    answer = handle_intent(data.query, history)
+    sources = []
 
-    if summary_file is not None:
-        chunks = get_file_chunks(summary_file.id)
-    else:
-        chunks = search_chunks(data.query, room_id=room_id, limit=5)
+    if answer is None:
+        ready_file_id = db.scalar(
+            select(UploadedFile.id)
+            .where(
+                UploadedFile.room_id == room_id,
+                UploadedFile.status == "ready",
+            )
+            .limit(1)
+        )
 
-    answer, sources = answer_from_chunks(data.query, history, chunks)
-    if summary_file is not None:
-            sources = sources[:5]
+        if ready_file_id is None:
+            answer = (
+                "Kindly upload a document, image, audio, or video first. "
+                "I can then help you study its contents."
+            )
+        else:
+            summary_file = find_summary_file(db, room_id, data.query)
 
+            if summary_file is not None:
+                chunks = get_file_chunks(summary_file.id)
+            else:
+                chunks = search_chunks(
+                    data.query,
+                    room_id=room_id,
+                    limit=5,
+                )
+
+            answer, sources = answer_from_chunks(
+                data.query,
+                history,
+                chunks,
+            )
+
+            if summary_file is not None:
+                sources = sources[:5]
     # Store both sides of the conversation; user messages have no citations.
     user_message = ChatMessage(
         room_id=room_id,

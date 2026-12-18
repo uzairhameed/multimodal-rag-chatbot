@@ -11,7 +11,10 @@ from qdrant_client.http.models import ScoredPoint
 load_dotenv()
 
 CHAT_MODEL = "openai/gpt-oss-120b"
-ABSTAIN_ANSWER = "I don't know."
+ABSTAIN_ANSWER = (
+    "I couldn't find that information in your uploaded files. "
+    "Try another question or upload a relevant file."
+)
 
 TIMESTAMP_PATTERN = re.compile(
     r"\[\[timestamp=(?P<timestamp>\d{2}:\d{2}(?::\d{2})?)"

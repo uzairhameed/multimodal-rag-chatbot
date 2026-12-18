@@ -24,34 +24,27 @@ from app.services.ingestion.image import extract_image
 from app.services.ingestion.audio import extract_audio
 from app.services.ingestion.video import extract_video
 from app.services.room_access import get_accessible_room
+from app.services.file_types import SUPPORTED_EXTENSIONS
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/upload", tags=["upload"])
 
-# Enable only types whose extractors are implemented and checked.
+EXTRACTORS = {
+    "pdf": extract_pdf,
+    "docx": extract_docx,
+    "csv": extract_csv,
+    "markdown": extract_markdown,
+    "text": extract_txt,
+    "pptx": extract_pptx,
+    "image": extract_image,
+    "audio": extract_audio,
+    "video": extract_video,
+}
+
 SUPPORTED_FILE_TYPES = {
-    ".pdf": ("pdf", extract_pdf),
-    ".docx": ("docx", extract_docx),
-    ".csv": ("csv", extract_csv),
-    ".md": ("markdown", extract_markdown),
-    ".txt": ("text", extract_txt),
-    ".pptx": ("pptx", extract_pptx),
-    ".png": ("image", extract_image),
-    ".jpg": ("image", extract_image),
-    ".jpeg": ("image", extract_image),
-    ".webp": ("image", extract_image),
-    ".mp3": ("audio", extract_audio),
-    ".wav": ("audio", extract_audio),
-    ".m4a": ("audio", extract_audio),
-    ".ogg": ("audio", extract_audio),
-    ".flac": ("audio", extract_audio),
-    ".mp4": ("video", extract_video),
-    ".mov": ("video", extract_video),
-    ".avi": ("video", extract_video),
-    ".mkv": ("video", extract_video),
-    ".webm": ("video", extract_video),
-    
+    extension: (file_type, EXTRACTORS[file_type])
+    for extension, file_type in SUPPORTED_EXTENSIONS.items()
 }
 
 @router.get("/{room_id}", response_model=list[UploadedFileRead])

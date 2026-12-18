@@ -1,13 +1,9 @@
-"""Split extracted text into searchable chunks."""
-
 import re
-
 
 TIMESTAMP_MARKER = re.compile(
     r"^\[\[timestamp=(\d{2}:\d{2}(?::\d{2})?)"
     r"(?:;end=(\d+(?:\.\d+)?))?\]\]\s*(.*)$"
 )
-
 
 def chunk_text(
     text: str,
